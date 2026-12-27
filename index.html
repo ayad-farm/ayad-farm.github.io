@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جرد المزارع</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b2a6b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="جرد المزارع">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;color:#0b2a6b;font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
+#s{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;transition:opacity .25s}
+#s.go{opacity:0;pointer-events:none}
+#s img{width:min(170px,42vw,34vh);height:auto}
+h1{font-size:24px;margin:0}
+p{margin:0;font-size:16px;line-height:1.7;color:#5a6272;min-height:54px;max-width:320px}
+button{font:inherit;font-size:16px;font-weight:700;min-height:48px;padding:0 28px;border:0;border-radius:14px;background:#0b2a6b;color:#fff}
+button:focus-visible{outline:3px solid #f5a300;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){#s{transition:none}}
+</style>
+</head>
+<body>
+<main id="s"><img src="logo.webp" alt="عياد للإنتاج الداجني" width="266" height="320"><h1>جرد المزارع</h1><p id="m" role="status">بيفتح…</p><button id="b" hidden>جرّب تاني</button></main>
+<script>
+/* غلاف بس: بيفتح التطبيق الرسمي جواه. مفيهوش بيانات ولا أكواد دخول، وممنوع يتكتب فيه أي حاجة منهم.
+   لو لينك التطبيق اتغيّر، يتغيّر هنا وفي APP_URL في src/Code.js. */
+const APP='https://script.google.com/macros/s/AKfycbwgr0a8zmW-sRsOuLKf-NJrAiPj-DkQWnSjZizZ7mMYrBAut4gbd7O-ctfo2RH4Jupx/exec';
+const $=i=>document.getElementById(i),say=(t,b)=>{$('m').textContent=t;$('b').hidden=!b};
+let busy=false,f=null,again=0,slow=0;
+/* بنتأكد إن جوجل بترد قبل ما نحط الإطار، لأن الإطار اللي بيفشل بيعرض صفحة خطأ بالإنجليزي ومبيقولش للغلاف.
+   وبعد ما التطبيق يفتح مفيش أي إعادة تحميل من هنا، علشان محدش يضيع شغل مفتوح قدامه. */
+async function start(){
+ if(busy||f)return;busy=true;clearTimeout(again);say('بيفتح…');
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+ try{await fetch(new URL(APP).origin+'/robots.txt',{mode:'no-cors',cache:'no-store',credentials:'omit',signal:c.signal})}
+ catch(e){busy=false;say('مفيش نت دلوقتي. التطبيق هيفتح لوحده أول ما النت يرجع.',true);again=setTimeout(start,6000);return}
+ finally{clearTimeout(t)}
+ f=document.createElement('iframe');f.title='جرد المزارع';f.allow='clipboard-read *; clipboard-write *; fullscreen *; web-share *';
+ f.onload=()=>{clearTimeout(slow);busy=false;$('s').classList.add('go');setTimeout(()=>{$('s').hidden=true},300)};
+ slow=setTimeout(()=>{busy=false;say('النت بطيء، والتطبيق لسه بيفتح.',true)},20000);
+ f.src=APP;document.body.prepend(f);
+}
+$('b').onclick=()=>{if(f){clearTimeout(slow);f.remove();f=null}busy=false;start()};
+addEventListener('online',start);start();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
