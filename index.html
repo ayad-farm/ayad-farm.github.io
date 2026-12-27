@@ -8,6 +8,10 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffc21a">
+<!-- شكل اللينك لما يتبعت على واتساب -->
+<meta property="og:title" content="تطبيق جرد المزارع">
+<meta property="og:description" content="افتح اللينك وثبّت التطبيق على موبايلك">
+<meta property="og:image" content="https://ayad-farm.github.io/icon-512.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -40,10 +44,21 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
 /* الكارت بيحجز نفس مقاس كارت الدخول (gho مخفي)، والكلام فوقه، علشان مفيش حاجة تنط لما التطبيق يظهر */
 .gho{visibility:hidden}.out .wmsg{opacity:0}.wmsg{position:absolute;inset:16px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .wmsg p{margin:0;font-size:16px;color:var(--g2);max-width:300px}.wmsg .gbar{width:150px;background:var(--gf);box-shadow:inset 0 0 0 1px var(--g2)}.wmsg .ggo{width:auto;padding:0 32px}[hidden]{display:none!important}
+/* شريط التثبيت: التطبيق بيصغر فوقه علشان ميغطّيش زراير. بيستخبى لو الشاشة واطية */
+.bar{position:fixed;inset:auto 0 0;z-index:80;display:none;align-items:center;gap:4px;min-height:60px;padding:6px 12px calc(6px + env(safe-area-inset-bottom));background:#ffc21a;color:#0b2a6b}.bar p{flex:1;margin:0;font-weight:700;font-size:15px;line-height:1.35}
+.bar button{min-height:46px;border:0;border-radius:13px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}.bar .y{background:#0b2a6b;color:#fff;padding:0 20px}.bar .x{width:46px;background:none;color:inherit;font-size:26px;line-height:1}
+@media(min-height:521px){body.hb .bar{display:flex}body.hb iframe{height:calc(100% - var(--bh,60px))}}
+/* صفحة التثبيت (?install) */
+.ins .gdisc{background:#ffc21a}.ins .gdisc img{width:100%;border-radius:50%}.ins .gs{margin-bottom:10px}.ins .gh{font-size:14.5px}
+.stp{margin:10px 0;padding:0;list-style:none;counter-reset:n;text-align:start;display:grid;gap:8px;font-size:16px;line-height:1.45}.stp li{counter-increment:n;display:grid;grid-template-columns:28px 1fr;gap:10px}.stp li::before{content:counter(n);width:28px;height:28px;border-radius:50%;background:var(--gb,#0b2a6b);color:var(--go,#fff);font-weight:800;display:grid;place-items:center;font-size:15px}.stp svg{width:20px;height:20px;vertical-align:-4px}
+.bar button:focus-visible,dialog button:focus-visible{outline:3px solid #0560c9;outline-offset:2px}
+dialog{width:min(400px,calc(100% - 28px));border:0;border-radius:24px;padding:20px;background:#fff;color:#0b2a6b;font-size:16px}dialog::backdrop{background:#050f2ea6}dialog h2{margin:0 0 4px;font-size:22px}dialog p{margin:8px 0;color:#4d5b7c}dialog .ggo{background:#0b2a6b;color:#fff;margin-top:12px}dialog .glk{color:#0560c9}
 </style>
 </head>
 <body>
 <div class="gate" id="s"></div>
+<div class="bar" id="bar" role="region" aria-label="تثبيت التطبيق"><p id="bt" role="status"></p><button type="button" class="y" id="by"></button><button type="button" class="x" id="bx" aria-label="مش دلوقتي">×</button></div>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">ثبّت جرد المزارع</h2><div id="ds"></div><button type="button" class="ggo" id="dx">تمام</button></dialog>
 <script>
 /* غلاف بس: بيفتح التطبيق الرسمي جواه. مفيهوش بيانات ولا أكواد دخول، وممنوع يتكتب فيه أي حاجة منهم.
    لو لينك التطبيق اتغيّر، يتغيّر هنا وفي src/Code.js. */
@@ -56,17 +71,49 @@ function gScene(){const pts=(a,r)=>`${(r*Math.cos(a)).toFixed(1)},${(r*Math.sin(
  [[60,92],[98,76],[600,92],[638,76],[1010,88],[1048,72],[1480,92]].forEach(q=>a+=silo(...q));b+=barn(674,132,44,4)+barn(410,180,50,5)+barn(1090,170,46,5);a+=barn(798,200,54,6)+barn(150,250,58,7)+barn(1262,206,54,6);
  return `<div class="gsk"><svg class="grays" viewBox="-1000 -1000 2000 2000" aria-hidden="true">${ry}</svg><svg class="gst" fill="#fff" aria-hidden="true">${st}</svg></div><div class="gfm" aria-hidden="true"><svg viewBox="0 0 1600 170">${F('b2',b)}${F('b1',a)}${F('bw',w)}<rect y="166" width="1600" height="4" fill="var(--bg0)"/></svg><i></i></div>`}
 const H=new Date().getHours(),day=H>=5&&H<17,S=$('s');if(!day){S.classList.add('n');document.body.style.background='#0a2766';document.querySelector('meta[name=theme-color]').content='#0a2766'}
-S.innerHTML=`<div class="gsc">${gScene()}<div class="gdisc"><img src="logo.webp" width="266" height="320" alt="عياد للإنتاج الداجني"></div></div><div class="gpn"><form onsubmit="return false"><div class="gho" aria-hidden="true"><p class="gap">جرد</p><h2>جرد</h2><p class="gs">جرد</p><div class="gbx"></div><button type="button" class="glk ps" tabindex="-1">لصق</button><button type="button" class="ggo" tabindex="-1">دخول</button><p class="gh">بتكتبه مرة واحدة على الجهاز ده. مش معاك كود؟ كلّم المدير.</p></div><div class="wmsg"><h2>جرد المزارع</h2><p id="m" role="status"></p><div class="gbar" id="r"><i></i></div><button type="button" class="ggo" id="b" hidden>جرّب تاني</button></div></form></div>`;
+/* ===== التثبيت ===== المتصفح هو اللي بيسمح بالتثبيت بدوسة (beforeinstallprompt). لو مسمحش، أو على الآيفون، بنوري الخطوات */
+const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,AND=/Android/.test(UA),INAPP=/FBAN|FBAV|FB_IAB|Instagram|TikTok|musical_ly|Snapchat|; wv\)/.test(UA),APPED=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const INS=!APPED&&new URLSearchParams(location.search).has('install');
+const get=x=>{try{return localStorage.getItem(x)}catch(e){return null}},put=(x,v)=>{try{v===null?localStorage.removeItem(x):localStorage.setItem(x,v)}catch(e){}};
+const IK='jard-wrap-installed',SK='jard-wrap-later',WEEK=6048e5;if(APPED)put(IK,'1');
+const SHARE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
+const steps=()=>'<ol class="stp">'+(INAPP?['انسخ اللينك من الزرار اللي تحت','افتح '+(IOS?'سفاري':'كروم')+' والصق اللينك فوق','اتبع الخطوات اللي هتظهرلك هناك']:IOS?['دوس زرار المشاركة '+SHARE+'، ولو مش باين دوس على النقط ••• الأول','اختار «إضافة إلى الشاشة الرئيسية»','دوس «إضافة»']:AND?['دوس على النقط ⋮ اللي فوق في المتصفح','اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»','أكّد التثبيت']:['افتح اللينك من كروم أو إيدج','دوس على علامة التثبيت في آخر شريط العنوان','أكّد التثبيت']).map(x=>`<li><span>${x}</span></li>`).join('')+'</ol>'+(INAPP?'<button type="button" class="ggo" data-cp>انسخ اللينك</button>':IOS?'':'<p class="gh">لو مش لاقي الاختيار ده، يبقى ممكن التطبيق متثبّت عندك. دوّر على «جرد المزارع» بين التطبيقات.</p>');
+const SAFE='لو شغال على التطبيق من قبل كده، اتأكد إنه كاتب «كله محفوظ» وخلّي كودك معاك.';
+const DONE='الأيقونة بتنزل على الجهاز. افتح التطبيق منها بعد كده.';
+let bip=null,mode='',T0=Date.now();
+const bh=()=>document.body.style.setProperty('--bh',$('bar').offsetHeight+'px');
+const bar=m=>{mode=m;document.body.classList.toggle('hb',!!m);if(!m)return;$('bt').textContent=m==='done'?DONE:'ثبّت جرد المزارع على '+(IOS||AND?'موبايلك':'جهازك');$('by').textContent=m==='done'?'تمام':'ثبّت';$('bx').hidden=m==='done';bh()};
+/* الشريط للي فاتح من المتصفح ولسه مثبّتش، ومقفلوش في آخر أسبوع. على الكمبيوتر لما المتصفح يسمح بالتثبيت بس */
+const offer=()=>{if(!APPED&&!INS&&S.hidden&&!mode&&(bip||IOS||AND)&&!get(IK)&&!(Date.now()-get(SK)<WEEK))bar('ask')};
+const help=()=>{$('ds').innerHTML=(INAPP?'<p>المتصفح اللي فاتح منه مبيثبّتش تطبيقات.</p>':'')+steps()+(IOS?'<p>'+SAFE+'</p>':'');$('dlg').showModal()};
+const later=()=>{put(SK,Date.now());bar('')};
+/* بترجّع true لو المتصفح سأل المستخدم. الطلب بيتستخدم مرة واحدة، والمتصفح بيبعت غيره */
+const ask=async()=>{for(let i=0;!bip&&!IOS&&!INAPP&&Date.now()-T0<5000&&i<10;i++)await new Promise(z=>setTimeout(z,200));if(!bip)return null;const b=bip;bip=null;try{await b.prompt();return (await b.userChoice).outcome}catch(e){return null}};
+const done=()=>{put(IK,'1');bip=null;if($('dlg').open)$('dlg').close();if(INS)page('done');else if(S.hidden)bar('done')};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;put(IK,null)/* المتصفح بيقول إنه مش متثبّت */;offer()});
+addEventListener('appinstalled',done);
+addEventListener('resize',()=>{if(mode)bh()});
+$('bx').onclick=later;$('dx').onclick=()=>$('dlg').close();
+$('by').onclick=async()=>{if(mode==='done')return bar('');$('by').disabled=true;const o=await ask();$('by').disabled=false;if(o==='dismissed')later();else if(!o)help()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!b)return;const u=new URL('?install',location.origin+location.pathname).href;const no=()=>{b.textContent=u};try{navigator.clipboard.writeText(u).then(()=>{b.textContent='اتنسخ'},no)}catch(x){no()}});
+function page(m){S.classList.add('ins');const f=S.querySelector('form'),man=IOS||INAPP||m==='steps';
+ f.innerHTML=m==='done'?`<h2>تمام كده</h2><p class="gs">${DONE}</p><p class="gh">تقدر تقفل الصفحة دي. لو الأيقونة مش باينة، دوّر على «جرد المزارع» بين التطبيقات.</p>`
+ :`<h2>ثبّت جرد المزارع</h2><p class="gs">${INAPP?'المتصفح اللي فاتح منه مبيثبّتش تطبيقات.':'يفتح بأيقونة زي أي تطبيق، وبيتحدّث لوحده.'}</p>${man?steps():'<button type="button" class="ggo" id="ib">ثبّت التطبيق</button>'}<p class="gh">${SAFE}</p><button type="button" class="glk" id="io">افتح من غير تثبيت</button>`;
+ if($('io'))$('io').onclick=()=>location.replace(location.pathname);
+ if($('ib'))$('ib').onclick=async()=>{const b=$('ib');b.disabled=true;b.textContent='لحظة…';const o=await ask();if(!b.isConnected)return;if(!o)return page('steps');b.disabled=false;b.textContent=o==='accepted'?'بيتثبّت…':'ثبّت التطبيق'};
+ S.scrollTop=0;aim()}
+S.innerHTML=`<div class="gsc">${gScene()}<div class="gdisc">${INS?'<img src="icon-512.png" width="512" height="512" alt="أيقونة جرد المزارع">':'<img src="logo.webp" width="266" height="320" alt="عياد للإنتاج الداجني">'}</div></div><div class="gpn"><form onsubmit="return false"><div class="gho" aria-hidden="true"><p class="gap">جرد</p><h2>جرد</h2><p class="gs">جرد</p><div class="gbx"></div><button type="button" class="glk ps" tabindex="-1">لصق</button><button type="button" class="ggo" tabindex="-1">دخول</button><p class="gh">بتكتبه مرة واحدة على الجهاز ده. مش معاك كود؟ كلّم المدير.</p></div><div class="wmsg"><h2>جرد المزارع</h2><p id="m" role="status"></p><div class="gbar" id="r"><i></i></div><button type="button" class="ggo" id="b" hidden>جرّب تاني</button></div></form></div>`;
 const k=S.querySelector('.gsk'),d=S.querySelector('.gdisc'),sc=d.parentNode,aim=()=>{if(!d.offsetWidth)return;k.style.setProperty('--cx',sc.offsetLeft+d.offsetLeft+d.offsetWidth/2+'px');k.style.setProperty('--cy',sc.offsetTop+d.offsetTop+d.offsetHeight/2+'px')};aim();addEventListener('resize',aim);
+if(INS)page();
 const say=(t,b)=>{$('m').textContent=t;$('b').hidden=!b;$('r').hidden=!!b};
 let busy=false,f=null,again=0,slow=0,late=0;
-const open_=()=>{if(S.hidden)return;clearTimeout(slow);clearTimeout(late);busy=false;S.classList.add('out');setTimeout(()=>{S.hidden=true;S.innerHTML=''},450)};
+const open_=()=>{if(S.hidden)return;clearTimeout(slow);clearTimeout(late);busy=false;S.classList.add('out');setTimeout(()=>{S.hidden=true;S.innerHTML='';offer()},450)};
 /* التطبيق بيقول «جاهز» أول ما يرسم شاشته. لو الرسالة موصلتش بنفتح لوحدنا بعد التحميل بشوية */
 addEventListener('message',e=>{if(e.data==='jard-ready'&&f)open_()});
 /* بنتأكد إن جوجل بترد قبل ما نحط الإطار، لأن الإطار اللي بيفشل بيعرض صفحة خطأ بالإنجليزي ومبيقولش للغلاف.
    وبعد ما التطبيق يفتح مفيش أي إعادة تحميل من هنا، علشان محدش يضيع شغل مفتوح قدامه. */
 async function start(){
- if(busy||f)return;busy=true;clearTimeout(again);say('بيفتح…');
+ if(INS||busy||f)return;busy=true;clearTimeout(again);say('بيفتح…');
  const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
  try{await fetch(new URL(APP).origin+'/robots.txt',{mode:'no-cors',cache:'no-store',credentials:'omit',signal:c.signal})}
  catch(e){busy=false;say('مفيش نت دلوقتي. التطبيق هيفتح لوحده أول ما النت يرجع.',true);again=setTimeout(start,6000);return}
@@ -76,7 +123,7 @@ async function start(){
  slow=setTimeout(()=>{busy=false;say('النت بطيء، والتطبيق لسه بيفتح.',true)},20000);
  f.src=APP;document.body.prepend(f);
 }
-$('b').onclick=()=>{if(f){clearTimeout(slow);clearTimeout(late);f.remove();f=null}busy=false;start()};
+if(!INS)$('b').onclick=()=>{if(f){clearTimeout(slow);clearTimeout(late);f.remove();f=null}busy=false;start()};
 addEventListener('online',start);start();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
